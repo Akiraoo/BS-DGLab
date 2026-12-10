@@ -36,7 +36,7 @@ namespace BSDglab
             BSDglab.Core.L.Set(Cfg.Language);
             LoadPulses();
             var link = new TcpAppLink(() => Cfg.AppHost, () => Cfg.AppPort);
-            Engine = new Engine(Cfg, link, "1.40.8");
+            Engine = new Engine(Cfg, link, Application.version);
             Engine.Start();
             runnerGo = new GameObject("BSDglab");
             Object.DontDestroyOnLoad(runnerGo);

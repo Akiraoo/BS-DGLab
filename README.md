@@ -3,7 +3,7 @@
 在 Beat Saber 裡扣血,郊狼 3.0 的輸出強度就跟著上升;回血則下降。由一個遊戲 mod 加一個 PC 程式組成:
 
 ```
- Beat Saber 1.40.8 ── BSDglab mod ──(本機 TCP 9977)──▶ PC 程式 ──(內建中轉,埠 9999)──▶ 手機 DG-LAB App ──▶ 郊狼 3.0
+ Beat Saber 1.44.1 ── BSDglab mod ──(本機 TCP 9977)──▶ PC 程式 ──(內建中轉,埠 9999)──▶ 手機 DG-LAB App ──▶ 郊狼 3.0
    讀血量、算強度、                                       黑框 + QR code、安全邏輯、
    設定頁、遊戲內疊層                                      天花板、上升限速、失敗滿檔、斷線歸零
 ```
@@ -27,7 +27,7 @@
 
 ### 需要的東西
 
-- Beat Saber **1.40.8**(PC),已用 ModAssistant / BSManager 裝好 **BSIPA**、**BeatSaberMarkupLanguage(BSML)**、**SiraUtil**
+- Beat Saber **1.44.1**(PC),已用 BSManager 裝好 **BSIPA 4.3.7 以上**、**BeatSaberMarkupLanguage(BSML) 1.14.1 以上**、**SiraUtil 3.3.1 以上**(同一主版本,選擇支援 1.44.1 的版本)
 - [Node.js](https://nodejs.org/) **22 以上**
 - 手機 DG-LAB App + 郊狼 3.0,手機和電腦在同一個區網
 
@@ -146,7 +146,7 @@ PC 程式的黑框會印出「導入波形「名稱」:N 個影格」;檔案有�
 ### 編譯 mod
 
 1. 安裝 .NET SDK(6 以上即可,目標是 net472)。
-2. 把 `mod/BSDglab/BSDglab.csproj.user.example` 複製成 `BSDglab.csproj.user`,改成你的 Beat Saber 路徑(或設環境變數 `BeatSaberDir`)。
+2. 設環境變數 `BeatSaberDir` 為你的 Beat Saber 1.44.1 路徑,或在編譯命令加上 `-p:BeatSaberDir="E:\SteamLibrary\steamapps\common\Beat Saber"`(換成自己的路徑)。
 3. 執行:
 
 ```bash
@@ -155,6 +155,9 @@ dotnet build BSDglab\BSDglab.csproj -c Release
 ```
 
 成功後會自動複製到 `Beat Saber\Plugins\`。編譯時參照你本機 Beat Saber 的 dll,這些 dll 不隨本專案發佈。
+只想產生 DLL、不安裝到遊戲時,加上 `-p:DeployToGame=false`。成品位於 `mod/BSDglab/bin/Release/net472/BSDglab.dll`。
+
+1.44.1 使用 Unity 6,專案已顯式引用遊戲自帶的 `Beat Saber_Data\Managed\netstandard.dll`(2.1),避免引用 Unity 類型時出現 CS0012。HUD 也改用新版 TextMeshPro 的 `textWrappingMode`。TCP 握手會回報實際遊戲版本。
 
 **遊戲更新後編譯失敗,最可能要修的地方**
 
@@ -179,8 +182,10 @@ sh mod/tests/build.sh                      # 用 Mono 編譯 mod 核心並跑單
 
 ### 驗證程度
 
-已在 1.40.8 實測:mod 編譯與載入、設定頁、PC 程式 ↔ 手機 ↔ 郊狼連線、疊層顯示、波形選單。
-疊層編輯模式、語言即時切換、導入 `.pulse` 波形、No Fail / 暫停 / 過關 / 失敗的實機行為仍待更多實測。
+- 1.44.1 適配版 0.1.1:已使用本機 `1.44.1_20239` 的真實遊戲 DLL、BSML 1.14.1、SiraUtil 3.3.1 完成 Release 編譯,0 警告、0 錯誤。已核對血量 / 暫停 / 結束事件、No Fail 欄位、Zenject 安裝位置與 FloatingScreen API。
+- PC 程式 44 項測試、mod 核心 42 項檢查全部通過。
+- 本次尚未在 VR 內驗證 1.44.1 的載入、設定頁、HUD、關卡事件或手機 / 郊狼實際輸出。核心測試不代表遊戲內行為已通過實測。
+- 原版曾在 1.40.8 實測載入、設定頁、連線、疊層顯示及波形選單;這些結果不等同 1.44.1 的實測結果。
 
 ## 附錄:DataPuller 舊模式
 

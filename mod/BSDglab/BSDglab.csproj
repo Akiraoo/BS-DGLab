@@ -10,6 +10,7 @@
     <DebugType>portable</DebugType>
     <!-- 遊戲資料夾:注意 .csproj.user 是在本檔『之後』才被載入,所以下面一律直接用 $(BeatSaberDir),不要另外衍生屬性。用環境變數 BeatSaberDir,或複製 BSDglab.csproj.user.example 成 BSDglab.csproj.user 後修改 -->
     <BeatSaberDir Condition="'$(BeatSaberDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Beat Saber</BeatSaberDir>
+    <DeployToGame Condition="'$(DeployToGame)' == ''">true</DeployToGame>
   </PropertyGroup>
 
   <ItemGroup>
@@ -28,6 +29,8 @@
     <Reference Include="UnityEngine.CoreModule"><HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="UnityEngine.UI"><HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\UnityEngine.UI.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="UnityEngine.UIModule"><HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\UnityEngine.UIModule.dll</HintPath><Private>false</Private></Reference>
+    <!-- Unity 6 的遊戲程序集依賴 netstandard 2.1;使用遊戲自帶的 facade -->
+    <Reference Include="netstandard"><HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\netstandard.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="BSML"><HintPath>$(BeatSaberDir)\Plugins\BSML.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="SiraUtil"><HintPath>$(BeatSaberDir)\Plugins\SiraUtil.dll</HintPath><Private>false</Private></Reference>
   </ItemGroup>
@@ -39,11 +42,11 @@
 
   <Target Name="CheckBeatSaberDir" BeforeTargets="ResolveAssemblyReferences;CoreCompile">
     <Error Condition="!Exists('$(BeatSaberDir)\Beat Saber_Data\Managed\Main.dll')" Text="找不到 Beat Saber:'$(BeatSaberDir)'(缺少 Beat Saber_Data\Managed\Main.dll)。請修改 BSDglab.csproj.user 裡的 BeatSaberDir。" />
-    <Error Condition="!Exists('$(BeatSaberDir)\Plugins\BSML.dll') Or !Exists('$(BeatSaberDir)\Plugins\SiraUtil.dll')" Text="Plugins 資料夾缺少 BSML.dll 或 SiraUtil.dll,請先用 ModAssistant / BSManager 安裝 BSIPA、BSML、SiraUtil。" />
+    <Error Condition="!Exists('$(BeatSaberDir)\Plugins\BSML.dll') Or !Exists('$(BeatSaberDir)\Plugins\SiraUtil.dll')" Text="Plugins 資料夾缺少 BSML.dll 或 SiraUtil.dll,請先用 BSManager 安裝對應 1.44.1 的 BSIPA、BSML、SiraUtil。" />
   </Target>
 
   <!-- 編譯完直接複製到遊戲的 Plugins 資料夾 -->
-  <Target Name="CopyToPlugins" AfterTargets="Build" Condition="Exists('$(BeatSaberDir)\Plugins')">
+  <Target Name="CopyToPlugins" AfterTargets="Build" Condition="'$(DeployToGame)' == 'true' And Exists('$(BeatSaberDir)\Plugins')">
     <Copy SourceFiles="$(OutputPath)BSDglab.dll" DestinationFolder="$(BeatSaberDir)\Plugins" />
   </Target>
 </Project>
