@@ -3,12 +3,12 @@
   "id": "BSDglab",
   "name": "BSDglab",
   "author": "akira",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Maps accumulated HP loss to DG-LAB Coyote strength via a local PC app.",
-  "gameVersion": "1.40.8",
+  "gameVersion": "1.44.1",
   "dependsOn": {
-    "BSIPA": "^4.3.0",
-    "BeatSaberMarkupLanguage": "^1.7.0",
-    "SiraUtil": "^3.0.0"
+    "BSIPA": "^4.3.7",
+    "BeatSaberMarkupLanguage": "^1.14.1",
+    "SiraUtil": "^3.3.1"
   }
 }

@@ -233,7 +233,7 @@ namespace BSDglab.UI
             if (font != null) t.font = font;
             t.fontSize = size;
             t.alignment = TextAlignmentOptions.TopLeft;
-            t.enableWordWrapping = false;
+            t.textWrappingMode = TextWrappingModes.NoWrap;
             t.raycastTarget = false;
             Place(t.rectTransform, x, y, w, h);
             return t;
