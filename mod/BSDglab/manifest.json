@@ -3,7 +3,7 @@
   "id": "BSDglab",
   "name": "BSDglab",
   "author": "akira",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Maps accumulated HP loss to DG-LAB Coyote strength via a local PC app.",
   "gameVersion": "1.40.8",
   "dependsOn": {

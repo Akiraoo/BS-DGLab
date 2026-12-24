@@ -1,6 +1,6 @@
 {
   "name": "bs-dglab",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Beat Saber mod + PC app: DG-LAB Coyote 3.0 strength follows accumulated HP loss",
   "type": "module",
   "main": "src/index.js",
