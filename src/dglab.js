@@ -396,6 +396,7 @@ export class DglabController extends EventEmitter {
    */
   async burst(strength, ms) {
     if (!this.attached) return;
+    if (!(ms > 0)) return this.stopAll(); // 0 秒 = 不要滿檔:直接歸零,不可先送一次上限
     this.bursting = true;
     this.levelPct = 0;
     this.startPulse();

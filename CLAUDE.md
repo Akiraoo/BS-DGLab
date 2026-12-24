@@ -31,7 +31,7 @@ Beat Saber ── BSDglab mod ──(本機 TCP 9977,一行一個 JSON)──▶
 - 歸零的觸發:暫停、過關、離開、mod 斷線、遊玩中超過 `mod.staleMs` 沒資料、緊急停止、關閉程式。
 - 歸零指令在 +400 ms、+1500 ms 各補送一次。
 - 強度上升有速率限制(預設每秒 +15),下降立刻。
-- 手機還沒連上時不下指令;失敗滿檔期間 mod 斷線會中止滿檔。
+- 手機還沒連上時不下指令;失敗滿檔期間 mod 斷線會中止滿檔;失敗秒數設 0 = 完全不送滿檔。
 - 緊急停止:黑框按 `x` / 空白鍵,或 mod 設定頁按鈕;`r` 解除。
 
 ## 通訊協定
@@ -60,7 +60,7 @@ mod:
 ## 指令
 
 ```
-npm test                                             # Node 測試(目前 44 個)
+npm test                                             # Node 測試(目前 45 個)
 npm start                                            # 啟動 PC 程式
 node tools/fake-mod.js --end clear                   # 或 --end fail
 cd mod && dotnet build BSDglab\BSDglab.csproj -c Release   # 編譯 mod,成功會自動複製到 Plugins
@@ -103,4 +103,5 @@ cd mod && dotnet build BSDglab\BSDglab.csproj -c Release   # 編譯 mod,成功�
 - 改完要跑 `npm test`;動到 mod 就請使用者重新 `dotnet build` 並回報錯誤或截圖。
 - 沒在遊戲裡驗證過的東西要明講,不要說成已完成。
 - 新增介面文字一律加進 `Core/L.cs` 三種語言,設定頁標籤另外在 `SettingsTexts.cs` 加綁定屬性、在 `settings.bsml` 用 `~t_xxx`。
-- README.md 只有一份(根目錄),功能有變就同步更新。
+- README.md 只有一份(根目錄,中文在前、`## English` 一節在後),功能有變就兩種語言同步更新。
+- mod 版本號只改 `mod/BSDglab/manifest.json`(csproj 從那裡讀);Release 編譯會在 `mod/BSDglab/bin/Release/` 產生 BeatMods 用的 zip。`package.json` 的版本另外同步。

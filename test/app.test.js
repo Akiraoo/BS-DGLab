@@ -301,3 +301,21 @@ test('導入波形:mod 傳 pulse 後可用 pulse:<檔名> 選用,名稱保留原
   s.onMessage({ t: 'pulse', name: '壞掉', data: 'garbage' });
   assert.ok(logs.some((l) => /壞掉.*失敗/.test(l)));
 });
+
+test('失敗滿檔秒數設 0:只歸零,完全不送出上限強度', async () => {
+  const { DglabController } = await import('../src/dglab.js');
+  const sent = [];
+  const d = new DglabController({ version: 'v3', channels: ['A'], waveform: 'BUBBLE', serverUrl: 'ws://x' }, () => {}, { absolute: true });
+  d.limits = { A: 60 };
+  d.attached = true;
+  d._setChannel = (ch, v) => sent.push(v);
+  d.socket = { setStrength() {}, clearPulse() {}, sendPulse() {} };
+  await d.burst('max', 0);
+  for (const t of d.zeroTimers) clearTimeout(t);
+  assert.ok(sent.length > 0, '仍會送歸零');
+  assert.ok(sent.every((v) => v === 0), `不可送出非 0 強度:${sent}`);
+  sent.length = 0;
+  await d.burst('max', 5);
+  for (const t of d.zeroTimers) clearTimeout(t);
+  assert.equal(sent[0], 60, '有秒數時照常滿檔');
+});

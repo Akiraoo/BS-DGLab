@@ -1,5 +1,7 @@
 # BS-DGLab:Beat Saber 扣血 → DG-LAB 郊狼
 
+**繁體中文** | [English](#english)
+
 在 Beat Saber 裡扣血,郊狼 3.0 的輸出強度就跟著上升;回血則下降。由一個遊戲 mod 加一個 PC 程式組成:
 
 ```
@@ -66,7 +68,7 @@ npm start
 | 回血抵銷倍率 | 1 = 回多少血就抵銷多少扣血 |
 | 最高輸出(App 上限的 %) | 天花板,預設 85% |
 | 上升速度上限 | 每秒最多上升幾點強度 |
-| 失敗滿檔秒數 | 預設 2 秒,最長 10 秒 |
+| 失敗滿檔秒數 | 預設 2 秒,最長 10 秒;設 0 = 失敗時不滿檔 |
 | 暫停時歸零 / 開啟 No Fail 時不輸出 | |
 | 遊戲內顯示疊層 / 疊層編輯模式 / X・Y・Z・大小 | 疊層位置(見下方) |
 | 緊急停止 / 恢復輸出 | |
@@ -154,7 +156,7 @@ cd mod
 dotnet build BSDglab\BSDglab.csproj -c Release
 ```
 
-成功後會自動複製到 `Beat Saber\Plugins\`。編譯時參照你本機 Beat Saber 的 dll,這些 dll 不隨本專案發佈。
+成功後會自動複製到 `Beat Saber\Plugins\`,並在 `mod/BSDglab/bin/Release/` 產生 BeatMods 格式的 zip(`Plugins/BSDglab.dll`)。版本號只改 `manifest.json`,dll 版本與 zip 檔名會跟著變。編譯時參照你本機 Beat Saber 的 dll,這些 dll 不隨本專案發佈。
 
 **遊戲更新後編譯失敗,最可能要修的地方**
 
@@ -204,6 +206,46 @@ sh mod/tests/build.sh                      # 用 Mono 編譯 mod 核心並跑單
 | `dataPuller.staleMs` | `8000` | 超過這麼久沒收到資料就歸零(`0` = 停用) |
 
 DataPuller 的實際 JSON 欄位是依文件推測,請先用小強度打一首確認黑框的「累計扣血」合理。
+
+## English
+
+BS-DGLab drives a **DG-LAB Coyote 3.0** (an electrical stimulation device) from Beat Saber: losing health raises the output strength, healing lowers it. It has two parts, and **the mod does nothing without the PC app**:
+
+- **Mod** (`BSDglab.dll`): reads your in-game health, computes the strength, and provides the settings page and in-game overlay. It only connects to the PC app on this computer (`127.0.0.1:9977` by default).
+- **PC app** (Node.js): shows a QR code for the DG-LAB phone app, applies the safety rules, and relays commands to the phone over your local network (port 9999).
+
+> ⚠️ **Safety:** this controls a device that delivers electric current to your body. Follow the manufacturer's safety instructions, set a low strength limit in the DG-LAB app first, and know how to stop it: press `x` or Space in the PC app window, or EMERGENCY STOP on the settings page. Provided as is, without warranty (GPL-3.0).
+
+### Requirements
+
+- Beat Saber **1.40.8** (PC) with **BSIPA**, **BeatSaberMarkupLanguage** and **SiraUtil**
+- [Node.js](https://nodejs.org/) **22 or newer**
+- The DG-LAB phone app and a Coyote 3.0, with the phone on the same local network as the PC
+
+### Installation
+
+1. From [Releases](https://github.com/Akiraoo/BS-DGLab/releases), put `BSDglab.dll` in `Beat Saber\Plugins\`.
+2. Download the PC app zip from the same page, extract it and run `Start.bat`. The first run installs its npm packages. Allow Node.js through Windows Firewall on private networks.
+3. In the DG-LAB app, use SOCKET control to scan the QR code (not the phone's camera app).
+4. In game, open Settings → Mod Settings → **DG-LAB** and check that both the PC app and the phone are connected. The mod's interface is available in English, Traditional Chinese and Simplified Chinese; the PC app's messages are in Traditional Chinese only.
+
+### How it behaves
+
+- Strength = `floor(coefficient × accumulated HP loss in %)`. The default of 0.5 adds 1 strength per 2% lost.
+- Normal play is capped at a percentage of the limit set in the phone app (85% by default). Commands never exceed the phone app's limit.
+- Clearing, quitting or pausing sets the output to 0. **Failing outputs the phone app's full limit for 2 seconds**, then 0; set "Fail full-power seconds" to 0 to turn this off.
+- Levels played with No Fail produce no output by default.
+- Output also drops to 0 if the game or mod disconnects or stops sending data.
+
+### Configuration
+
+Mod settings are on the settings page and saved in `Beat Saber\UserData\BSDglab.json`. These include channels, waveform, strength per HP lost, output cap, rise speed and overlay position. PC app settings such as ports are in `config.json`; if the phone cannot connect, set `relay.host` to your PC's LAN IP.
+
+To import waveforms exported from the DG-LAB app, put the `.pulse` files in `Beat Saber\UserData\BSDglab\Waveforms\` and press "Reload imported waveforms". The conversion follows community documentation of the format, so it may not match the app exactly.
+
+### Current status
+
+This is a preview. Dragging the overlay in edit mode, live language switching, `.pulse` output accuracy, and No Fail / pause / clear / fail handling have not been fully verified in game.
 
 ## 授權
 

@@ -4,7 +4,10 @@
     <LangVersion>9</LangVersion>
     <AssemblyName>BSDglab</AssemblyName>
     <RootNamespace>BSDglab</RootNamespace>
-    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <!-- 版本號只寫在 manifest.json,dll 的版本從那裡讀(BeatMods 要求兩者一致) -->
+    <ManifestText>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)\manifest.json'))</ManifestText>
+    <Version>$([System.Text.RegularExpressions.Regex]::Match($(ManifestText), '(?&lt;=.version.: .)[0-9]+\.[0-9]+\.[0-9]+'))</Version>
+    <GameVersion>$([System.Text.RegularExpressions.Regex]::Match($(ManifestText), '(?&lt;=.gameVersion.: .)[0-9.]+'))</GameVersion>
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>disable</Nullable>
     <DebugType>portable</DebugType>
@@ -45,5 +48,18 @@
   <!-- 編譯完直接複製到遊戲的 Plugins 資料夾 -->
   <Target Name="CopyToPlugins" AfterTargets="Build" Condition="Exists('$(BeatSaberDir)\Plugins')">
     <Copy SourceFiles="$(OutputPath)BSDglab.dll" DestinationFolder="$(BeatSaberDir)\Plugins" />
+  </Target>
+
+  <!-- Release 編譯時順便打包 BeatMods 格式的 zip:裡面只有 Plugins\BSDglab.dll -->
+  <Target Name="PackBeatMods" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
+    <Error Condition="'$(Version)' == '' Or '$(GameVersion)' == ''" Text="讀不到 manifest.json 的 version / gameVersion" />
+    <PropertyGroup>
+      <PackDir>$(MSBuildProjectDirectory)\$(IntermediateOutputPath)beatmods</PackDir>
+      <PackZip>$(MSBuildProjectDirectory)\bin\Release\BSDglab-$(Version)-bs$(GameVersion).zip</PackZip>
+    </PropertyGroup>
+    <RemoveDir Directories="$(PackDir)" />
+    <Copy SourceFiles="$(OutputPath)BSDglab.dll" DestinationFolder="$(PackDir)\Plugins" />
+    <ZipDirectory SourceDirectory="$(PackDir)" DestinationFile="$(PackZip)" Overwrite="true" />
+    <Message Importance="high" Text="BeatMods zip -> $(PackZip)" />
   </Target>
 </Project>
